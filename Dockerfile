@@ -1,6 +1,6 @@
 # Copyright © 2020-2023, SAS Institute Inc., Cary, NC, USA.  All Rights Reserved.
 # SPDX-License-Identifier: Apache-2.0
-FROM golang:1.22.3 AS builder
+FROM golang:latest AS builder
 
 WORKDIR /gobuild
 ENV CGO_ENABLED=0
@@ -14,7 +14,7 @@ COPY . .
 RUN go build -ldflags "-w -s -X github.com/sassoftware/viya4-orders-cli/cmd.version=$(git describe --tags --abbrev=0 --always)" -o /viya4-orders-cli
 
 # Install certs.
-FROM alpine:latest AS certAdder
+FROM alpine:latest AS certadder
 RUN apk update && apk add ca-certificates && rm -rf /var/cache/apk/*
 
 # Don't be root!
@@ -28,7 +28,7 @@ FROM scratch
 COPY --from=builder /viya4-orders-cli /usr/bin/viya4-orders-cli
 
 # Copy certs that we installed earlier in.
-COPY --from=certAdder /etc/ssl/certs /etc/ssl/certs
+COPY --from=certadder /etc/ssl/certs /etc/ssl/certs
 
 ENTRYPOINT ["/usr/bin/viya4-orders-cli"]
 CMD ["--help"]
