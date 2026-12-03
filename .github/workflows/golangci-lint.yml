@@ -17,8 +17,9 @@ jobs:
           go-version-file: go.mod
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v2
-        # leaving below for reference
-        # with:
+        with:
+          # This version needed for compatibility with the project - the default is compatible with Go 1.24.
+          version: v2.15
           # Optional: golangci-lint version, default is the latest one.
           #version: v1.64
 
